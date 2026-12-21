@@ -1,3 +1,4 @@
+
 package reservas;
 
 import java.time.LocalDateTime;
@@ -82,20 +83,30 @@ public class ServicioReservas {
         return true;
     }
 
-    /** HU-02 · Cancelar una reserva. */
-public Reserva cancelar(int idReserva) {
-    // Buscar la reserva por su identificador
-    Reserva reserva = buscar(idReserva);
+    /** HU-02 · Cancelar una reserva (CA-06 a CA-09). */
+    public void cancelar(int idReserva, String estudiante, LocalDateTime ahora) {
 
-    // Verificar que la reserva exista
-    if (reserva == null) {
-        throw new IllegalArgumentException("La reserva no existe");
+        // CA-09: verificar que la reserva exista
+        Reserva reserva = buscar(idReserva);
+
+        if (reserva == null) {
+            throw new IllegalArgumentException("La reserva no existe");
+        }
+
+        // CA-08: verificar que quien cancela sea el propietario
+        if (!reserva.getEstudiante().equals(estudiante)) {
+            throw new IllegalArgumentException("Solo quien hizo la reserva puede cancelarla");
+        }
+
+        // CA-07: verificar que exista al menos una hora de anticipación
+        if (ahora.isAfter(reserva.getInicio().minusHours(1))) {
+            throw new IllegalArgumentException(
+                "Solo se puede cancelar con al menos una hora de anticipación"
+            );
+        }
+
+        // CA-06: eliminar la reserva para liberar el horario
+        // y dejar de contarla en el límite de reservas del estudiante.
+        reservas.remove(reserva);
     }
-
-    // Eliminar la reserva de la lista
-    reservas.remove(reserva);
-
-    // Devolver la reserva cancelada
-    return reserva;
-}
 }

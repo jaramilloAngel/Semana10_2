@@ -82,5 +82,20 @@ public class ServicioReservas {
         return true;
     }
 
-    // HU-02 · Cancelar una reserva: el método se agrega aquí, siguiendo especificacion/HU-02-cancelar.
+    /** HU-02 · Cancelar una reserva. */
+public Reserva cancelar(int idReserva) {
+    // Buscar la reserva por su identificador
+    Reserva reserva = buscar(idReserva);
+
+    // Verificar que la reserva exista
+    if (reserva == null) {
+        throw new IllegalArgumentException("La reserva no existe");
+    }
+
+    // Eliminar la reserva de la lista
+    reservas.remove(reserva);
+
+    // Devolver la reserva cancelada
+    return reserva;
+}
 }
